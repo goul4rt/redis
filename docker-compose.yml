@@ -2,6 +2,8 @@ name: ${COMPOSE_PROJECT_NAME:-redisstack}
 
 services:
   redis:
+    labels:
+      netdata.cloud/app: "compartilhado"
     image: ${REDIS_IMAGE:-valkey/valkey:8-alpine}
     container_name: ${REDIS_CONTAINER_NAME:-redis}
     restart: unless-stopped
@@ -11,7 +13,8 @@ services:
     # O uso real hoje é ~20 MB; o teto grande vem do maxmemory configurado.
     mem_limit: 3500m
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+      - "172.17.0.1:${REDIS_PORT:-6379}:6379"
     environment:
       TZ: ${TZ:-America/Sao_Paulo}
       # Expõe a senha como env var DENTRO do container pro healthcheck usar.
@@ -51,6 +54,8 @@ services:
       - redisnet
 
   backup-scheduler:
+    labels:
+      netdata.cloud/app: "compartilhado"
     build:
       context: ./docker/backup
       args:
